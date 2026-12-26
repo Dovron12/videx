@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIDEX — Video Downloader</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="logo">VID<span>EX</span></div>
+  <p class="tag">VIDEO DOWNLOADER</p>
+
+  <div class="language">
+    <select id="language" aria-label="Language">
+      <option value="uz">🇺🇿 O‘zbekcha</option>
+      <option value="ru">🇷🇺 Русский</option>
+      <option value="en">🇬🇧 English</option>
+    </select>
+  </div>
+
+  <div class="platforms">
+    <b>Instagram</b><b>TikTok</b><b>YouTube</b>
+  </div>
+
+  <section class="panel">
+    <h1 data-i18n="heading">Videoni yuklab oling</h1>
+    <p class="muted" data-i18n="subtitle">Havolani joylashtiring va davom eting</p>
+
+    <form method="post">
+      <div class="url-row">
+        <input id="videoUrl" name="url" type="url"
+          placeholder="Video havolasini kiriting..." required>
+        <button class="paste" type="button" id="pasteBtn"
+          data-i18n="paste">Qo‘yish</button>
+      </div>
+      <button type="submit" data-i18n="download">YUKLAB OLISH ↓</button>
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <p class="error" id="serverError">{{ messages[0] }}</p>
+    {% endif %}
+    {% endwith %}
+
+    <p class="note" data-i18n="note">
+      Faqat ochiq va yuklab olishga ruxsat berilgan videolar.
+    </p>
+    <p class="paste-message" id="pasteMessage"></p>
+  </section>
+</main>
+
+<script>
+const translations = {
+  uz: {
+    heading: "Videoni yuklab oling",
+    subtitle: "Havolani joylashtiring va davom eting",
+    placeholder: "Video havolasini kiriting...",
+    paste: "Qo‘yish",
+    download: "YUKLAB OLISH ↓",
+    note: "Faqat ochiq va yuklab olishga ruxsat berilgan videolar.",
+    pasted: "Havola joylashtirildi!",
+    empty: "Buferda havola topilmadi.",
+    manual: "Havolani maydonga bosib turing va «Qo‘yish»ni tanlang.",
+    error: "Video yuklanmadi. Havolani tekshiring."
+  },
+  ru: {
+    heading: "Скачайте видео",
+    subtitle: "Вставьте ссылку и продолжите",
+    placeholder: "Введите ссылку на видео...",
+    paste: "Вставить",
+    download: "СКАЧАТЬ ↓",
+    note: "Только открытые видео, доступные для скачивания.",
+    pasted: "Ссылка вставлена!",
+    empty: "В буфере обмена ссылка не найдена.",
+    manual: "Нажмите и удерживайте поле, затем выберите «Вставить».",
+    error: "Не удалось скачать видео. Проверьте ссылку."
+  },
+  en: {
+    heading: "Download your video",
+    subtitle: "Paste the link and continue",
+    placeholder: "Enter video link...",
+    paste: "Paste",
+    download: "DOWNLOAD ↓",
+    note: "Only public videos that are allowed to be downloaded.",
+    pasted: "Link pasted!",
+    empty: "No link found in clipboard.",
+    manual: "Press and hold the field, then select Paste.",
+    error: "Video download failed. Check the link."
+  }
+};
+
+const languageSelect = document.getElementById("language");
+const urlInput = document.getElementById("videoUrl");
+const pasteMessage = document.getElementById("pasteMessage");
+
+function setLanguage(lang) {
+  const t = translations[lang] || translations.uz;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t[el.dataset.i18n];
+  });
+  urlInput.placeholder = t.placeholder;
+
+  const serverError = document.getElementById("serverError");
+  if (serverError) serverError.textContent = t.error;
+
+  localStorage.setItem("videx-language", lang);
+}
+
+const savedLanguage = localStorage.getItem("videx-language") || "uz";
+languageSelect.value = savedLanguage;
+setLanguage(savedLanguage);
+
+languageSelect.addEventListener("change", () => {
+  setLanguage(languageSelect.value);
+});
+
+document.getElementById("pasteBtn").addEventListener("click", async () => {
+  const t = translations[languageSelect.value] || translations.uz;
+
+  try {
+    const copiedText = await navigator.clipboard.readText();
+    if (copiedText.trim()) {
+      urlInput.value = copiedText.trim();
+      pasteMessage.textContent = t.pasted;
+    } else {
+      pasteMessage.textContent = t.empty;
+    }
+  } catch (error) {
+    urlInput.focus();
+    pasteMessage.textContent = t.manual;
+  }
+});
+</script>
+</body>
+</html>
